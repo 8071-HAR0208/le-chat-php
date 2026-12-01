@@ -3,7 +3,7 @@ name: Create release
 on:
   push:
     branches:
-      - main
+      - master
 
 permissions:
   contents: write
@@ -13,23 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Create release archive
-        run: |
-          tar -czf lechatphp.tar.gz \
-            admin/ \
-            api/ \
-            cron/ \
-            includes/ \
-            locale/ \
-            sounds/ \
-            bots.php \
-            chat.php \
-            chatters_list_on_right_example.css \
-            README.md \
-            robots.txt \
-            update-translation.sh
+        uses: actions/checkout@v7
 
       - name: Publish GitHub release
         env:
@@ -39,10 +23,8 @@ jobs:
           tag="commit-${GITHUB_SHA}"
           title="v2 - Continuous Build (${GITHUB_SHA})"
 
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" lechatphp.tar.gz --clobber
-          else
-            gh release create "$tag" lechatphp.tar.gz \
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
               --target "$GITHUB_SHA" \
               --title "$title" \
               --notes "Automated release for commit ${GITHUB_SHA}."
