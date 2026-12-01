@@ -28,7 +28,7 @@ Features:
 * Custom permission roles alongside the built-in roles
 * Private messages
 * Multi-line messages
-* Change font, colour and refresh rate in profile settings
+* No-JavaScript automatic message refresh every 5 seconds by default; change the refresh rate in profile settings
 * Autologout when inactive for some time
 * Image embedding
 * Notes for admins and moderators

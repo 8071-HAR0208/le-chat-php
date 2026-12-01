@@ -6821,7 +6821,7 @@ function init_chat(): void
 			['coltxt', 'FFFFFF'],
 			['maxname', '20'],
 			['minpass', '5'],
-			['defaultrefresh', '20'],
+			['defaultrefresh', '5'],
 			['dismemcaptcha', '0'],
 			['suguests', '0'],
 			['noguestpm', '0'],
@@ -6896,7 +6896,7 @@ function init_chat(): void
 			'nickname'	=>$_POST['sunick'],
 			'passhash'	=>hash_account_password($_POST['supass']),
 			'status'	=>8,
-			'refresh'	=>20,
+			'refresh'	=>5,
 			'bgcolour'	=>'000000',
 			'timestamps'	=>1,
 			'style'		=>'color:#FFFFFF;',
@@ -7015,7 +7015,7 @@ function update_db(): void
 			}
 			$stmt->execute([$style, $temp['id']]);
 		}
-		$db->exec('INSERT INTO ' . PREFIX . "settings (setting, value) VALUES ('colbg', '000000'), ('coltxt', 'FFFFFF'), ('maxname', '20'), ('minpass', '5'), ('defaultrefresh', '20'), ('dismemcaptcha', '0'), ('suguests', '0'), ('imgembed', '1'), ('timestamps', '1'), ('trackip', '0'), ('captchachars', '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'), ('memkick', '1'), ('forceredirect', '0'), ('redirect', ''), ('incognito', '1');");
+		$db->exec('INSERT INTO ' . PREFIX . "settings (setting, value) VALUES ('colbg', '000000'), ('coltxt', 'FFFFFF'), ('maxname', '20'), ('minpass', '5'), ('defaultrefresh', '5'), ('dismemcaptcha', '0'), ('suguests', '0'), ('imgembed', '1'), ('timestamps', '1'), ('trackip', '0'), ('captchachars', '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'), ('memkick', '1'), ('forceredirect', '0'), ('redirect', ''), ('incognito', '1');");
 	}
 	if($dbversion<12){
 		$db->exec('ALTER TABLE ' . PREFIX . 'captcha MODIFY code char(5) NOT NULL, DROP INDEX id, ADD PRIMARY KEY (id) USING BTREE;');
@@ -7347,6 +7347,15 @@ function update_db(): void
 			return;
 		}
 	}
+	if($dbversion<61){
+		if(get_setting('defaultrefresh')==='20'){
+			update_setting('defaultrefresh', 5);
+			$stmt=$db->prepare('UPDATE ' . PREFIX . 'members SET refresh=? WHERE refresh=?;');
+			$stmt->execute([5, 20]);
+			$stmt=$db->prepare('UPDATE ' . PREFIX . 'sessions SET refresh=? WHERE refresh=?;');
+			$stmt->execute([5, 20]);
+		}
+	}
 	update_setting('dbversion', DBVERSION);
 	if((int) get_setting('dataencryptionversion')<2 && !migrate_encryption_format($msgencrypted)){
 		return;
@@ -7532,7 +7541,7 @@ function load_lang(): void
 function load_config(): void
 {
 	define('VERSION', '2.0.6'); // Script version
-	define('DBVERSION', 60); // Database layout version
+	define('DBVERSION', 61); // Database layout version
 	define('MSGENCRYPTED', true); // (ENABLED BY DEFAULT) Store messages encrypted in the database to prevent other database users from reading them - true/false - visit the setup page after editing!
 	define('ENCRYPTKEY_PASS', 'MY_SECRET_KEY'); // Preserve this value to keep existing encrypted data readable
 	define('AES_IV_PASS', '012345678912'); // Legacy AES IV used only to decrypt existing data
